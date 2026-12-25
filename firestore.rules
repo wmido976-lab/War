@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidNumber(n) {
+      return n is int || n is float;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.language is string && data.language in ['ar', 'en'] &&
+        data.darkTheme is bool &&
+        data.largeText is bool &&
+        data.activeNationId is string && data.activeNationId.size() >= 1 && data.activeNationId.size() <= 64 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNationState(data, userId) {
+      return data.userId == userId &&
+        data.nationId is string && data.nationId.size() >= 1 && data.nationId.size() <= 64 &&
+        data.countryNameAr is string && data.countryNameAr.size() >= 1 && data.countryNameAr.size() <= 80 &&
+        data.countryNameEn is string && data.countryNameEn.size() >= 1 && data.countryNameEn.size() <= 80 &&
+        data.leaderName is string && data.leaderName.size() >= 1 && data.leaderName.size() <= 80 &&
+        data.leaderTitle is string && data.leaderTitle.size() >= 1 && data.leaderTitle.size() <= 80 &&
+        data.day is int && data.day >= 1 && data.day <= 100000 &&
+        isValidNumber(data.treasury) && data.treasury >= -1000000 && data.treasury <= 100000000 &&
+        isValidNumber(data.gdpGrowth) && data.gdpGrowth >= -50 && data.gdpGrowth <= 50 &&
+        isValidNumber(data.populationMillions) && data.populationMillions >= 0.1 && data.populationMillions <= 3000 &&
+        data.happiness is int && data.happiness >= 0 && data.happiness <= 100 &&
+        data.educationIndex is int && data.educationIndex >= 0 && data.educationIndex <= 100 &&
+        data.stability is int && data.stability >= 0 && data.stability <= 100 &&
+        data.infrastructure is int && data.infrastructure >= 0 && data.infrastructure <= 100 &&
+        data.techLevel is int && data.techLevel >= 1 && data.techLevel <= 50 &&
+        data.universities is int && data.universities >= 0 && data.universities <= 1000 &&
+        data.soldiers is int && data.soldiers >= 0 && data.soldiers <= 50000000 &&
+        data.militaryPower is int && data.militaryPower >= 0 && data.militaryPower <= 500000 &&
+        data.weaponsStock is int && data.weaponsStock >= 0 && data.weaponsStock <= 10000000 &&
+        data.missilesStock is int && data.missilesStock >= 0 && data.missilesStock <= 1000000 &&
+        data.nuclearWarheads is int && data.nuclearWarheads >= 0 && data.nuclearWarheads <= 10000 &&
+        data.carsStock is int && data.carsStock >= 0 && data.carsStock <= 50000000 &&
+        data.factoriesCars is int && data.factoriesCars >= 0 && data.factoriesCars <= 1000 &&
+        data.factoriesWeapons is int && data.factoriesWeapons >= 0 && data.factoriesWeapons <= 1000 &&
+        data.factoriesMissiles is int && data.factoriesMissiles >= 0 && data.factoriesMissiles <= 1000 &&
+        data.factoriesNuclear is int && data.factoriesNuclear >= 0 && data.factoriesNuclear <= 200 &&
+        data.taxRate is int && data.taxRate >= 5 && data.taxRate <= 60 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDiplomacyMessage(data, userId) {
+      return data.userId == userId &&
+        data.contactId is string && data.contactId.size() >= 1 && data.contactId.size() <= 64 &&
+        data.contactRole is string && data.contactRole in ['PRIME_MINISTER', 'PRESIDENT', 'UN_ENVOY', 'CITIZEN', 'SUPPORT'] &&
+        data.sender is string && data.sender in ['USER', 'AI'] &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 4000 &&
+        data.day is int && data.day >= 1 && data.day <= 100000 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidWorldEvent(data, userId) {
+      return data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1200 &&
+        (!('deepAnalysis' in data) || data.deepAnalysis == null || (data.deepAnalysis is string && data.deepAnalysis.size() <= 8000)) &&
+        data.category is string && data.category in ['WAR', 'CRISIS', 'UN', 'ECONOMY', 'DIPLOMACY', 'TECH', 'CITIZENS'] &&
+        data.severity is string && data.severity in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] &&
+        (!('targetNationId' in data) || data.targetNationId == null || (data.targetNationId is string && data.targetNationId.size() <= 64)) &&
+        data.day is int && data.day >= 1 && data.day <= 100000 &&
+        data.readFlag is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTreaty(data, userId) {
+      return data.userId == userId &&
+        data.nationId is string && data.nationId.size() >= 1 && data.nationId.size() <= 64 &&
+        data.nationName is string && data.nationName.size() >= 1 && data.nationName.size() <= 80 &&
+        data.treatyType is string && data.treatyType in ['PEACE', 'ALLIANCE', 'TRADE', 'MILITARY_AID', 'FINANCIAL_AID', 'WAR', 'PARTITION'] &&
+        data.terms is string && data.terms.size() >= 1 && data.terms.size() <= 1000 &&
+        data.status is string && data.status in ['ACTIVE', 'COMPLETED', 'BROKEN'] &&
+        isValidNumber(data.valueAmount) && data.valueAmount >= 0 && data.valueAmount <= 10000000 &&
+        data.day is int && data.day >= 1 && data.day <= 100000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'language', 'darkTheme', 'largeText', 'activeNationId', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'language', 'darkTheme', 'largeText', 'activeNationId', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'language', 'darkTheme', 'largeText', 'activeNationId', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /nation_states/{stateId} {
+        allow get: if isOwner(userId) && isValidId(stateId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(stateId) &&
+          incoming().keys().hasAll([
+            'userId', 'nationId', 'countryNameAr', 'countryNameEn', 'leaderName', 'leaderTitle',
+            'day', 'treasury', 'gdpGrowth', 'populationMillions', 'happiness', 'educationIndex',
+            'stability', 'infrastructure', 'techLevel', 'universities', 'soldiers', 'militaryPower',
+            'weaponsStock', 'missilesStock', 'nuclearWarheads', 'carsStock', 'factoriesCars',
+            'factoriesWeapons', 'factoriesMissiles', 'factoriesNuclear', 'taxRate', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'nationId', 'countryNameAr', 'countryNameEn', 'leaderName', 'leaderTitle',
+            'day', 'treasury', 'gdpGrowth', 'populationMillions', 'happiness', 'educationIndex',
+            'stability', 'infrastructure', 'techLevel', 'universities', 'soldiers', 'militaryPower',
+            'weaponsStock', 'missilesStock', 'nuclearWarheads', 'carsStock', 'factoriesCars',
+            'factoriesWeapons', 'factoriesMissiles', 'factoriesNuclear', 'taxRate', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidNationState(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(stateId) &&
+          isValidNationState(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'nationId', 'countryNameAr', 'countryNameEn', 'leaderName', 'leaderTitle',
+            'day', 'treasury', 'gdpGrowth', 'populationMillions', 'happiness', 'educationIndex',
+            'stability', 'infrastructure', 'techLevel', 'universities', 'soldiers', 'militaryPower',
+            'weaponsStock', 'missilesStock', 'nuclearWarheads', 'carsStock', 'factoriesCars',
+            'factoriesWeapons', 'factoriesMissiles', 'factoriesNuclear', 'taxRate', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(stateId);
+      }
+
+      match /diplomacy_messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(messageId) &&
+          incoming().keys().hasAll(['userId', 'contactId', 'contactRole', 'sender', 'text', 'day', 'createdAt']) &&
+          incoming().keys().hasOnly(['userId', 'contactId', 'contactRole', 'sender', 'text', 'day', 'createdAt']) &&
+          isValidDiplomacyMessage(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /world_events/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(eventId) &&
+          incoming().keys().hasAll(['userId', 'title', 'summary', 'category', 'severity', 'day', 'readFlag', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'title', 'summary', 'deepAnalysis', 'category', 'severity', 'targetNationId', 'day', 'readFlag', 'createdAt', 'updatedAt']) &&
+          isValidWorldEvent(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(eventId) &&
+          isValidWorldEvent(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['deepAnalysis', 'readFlag', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      match /treaties/{treatyId} {
+        allow get: if isOwner(userId) && isValidId(treatyId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(treatyId) &&
+          incoming().keys().hasAll(['userId', 'nationId', 'nationName', 'treatyType', 'terms', 'status', 'valueAmount', 'day', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'nationId', 'nationName', 'treatyType', 'terms', 'status', 'valueAmount', 'day', 'createdAt', 'updatedAt']) &&
+          isValidTreaty(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(treatyId) &&
+          isValidTreaty(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['terms', 'status', 'valueAmount', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(treatyId);
+      }
+    }
+  }
+}

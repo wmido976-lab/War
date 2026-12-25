@@ -1,0 +1,6 @@
+{
+  "name": "سيادة",
+  "description": "لعبة استراتيجية كبرى لمحاكاة إدارة الدول والدبلوماسية والاقتصاد والحروب والذكاء الاصطناعي باللغة العربية والإنجليزية",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

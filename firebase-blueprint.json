@@ -1,0 +1,137 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player account preferences and active nation selection",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Player display name" },
+        "language": { "type": "string", "enum": ["ar", "en"], "description": "UI language" },
+        "darkTheme": { "type": "boolean", "description": "Dark mode enabled" },
+        "largeText": { "type": "boolean", "description": "Accessibility large text mode" },
+        "activeNationId": { "type": "string", "description": "Currently played nation ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "displayName", "language", "darkTheme", "largeText", "activeNationId", "createdAt", "updatedAt"]
+    },
+    "NationState": {
+      "title": "NationState",
+      "description": "Persistent simulation state of a player's sovereign nation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nationId": { "type": "string" },
+        "countryNameAr": { "type": "string" },
+        "countryNameEn": { "type": "string" },
+        "leaderName": { "type": "string" },
+        "leaderTitle": { "type": "string" },
+        "day": { "type": "integer" },
+        "treasury": { "type": "number" },
+        "gdpGrowth": { "type": "number" },
+        "populationMillions": { "type": "number" },
+        "happiness": { "type": "integer" },
+        "educationIndex": { "type": "integer" },
+        "stability": { "type": "integer" },
+        "infrastructure": { "type": "integer" },
+        "techLevel": { "type": "integer" },
+        "universities": { "type": "integer" },
+        "soldiers": { "type": "integer" },
+        "militaryPower": { "type": "integer" },
+        "weaponsStock": { "type": "integer" },
+        "missilesStock": { "type": "integer" },
+        "nuclearWarheads": { "type": "integer" },
+        "carsStock": { "type": "integer" },
+        "factoriesCars": { "type": "integer" },
+        "factoriesWeapons": { "type": "integer" },
+        "factoriesMissiles": { "type": "integer" },
+        "factoriesNuclear": { "type": "integer" },
+        "taxRate": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "nationId", "countryNameAr", "countryNameEn", "leaderName", "leaderTitle",
+        "day", "treasury", "gdpGrowth", "populationMillions", "happiness", "educationIndex",
+        "stability", "infrastructure", "techLevel", "universities", "soldiers", "militaryPower",
+        "weaponsStock", "missilesStock", "nuclearWarheads", "carsStock", "factoriesCars",
+        "factoriesWeapons", "factoriesMissiles", "factoriesNuclear", "taxRate", "createdAt", "updatedAt"
+      ]
+    },
+    "DiplomacyMessage": {
+      "title": "DiplomacyMessage",
+      "description": "Multi-turn conversation messages with AI Prime Minister, presidents, UN envoy, citizens, or support",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "contactId": { "type": "string" },
+        "contactRole": { "type": "string", "enum": ["PRIME_MINISTER", "PRESIDENT", "UN_ENVOY", "CITIZEN", "SUPPORT"] },
+        "sender": { "type": "string", "enum": ["USER", "AI"] },
+        "text": { "type": "string" },
+        "day": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contactId", "contactRole", "sender", "text", "day", "createdAt"]
+    },
+    "WorldEvent": {
+      "title": "WorldEvent",
+      "description": "Daily events, UN news, crises, war bulletins, and deep analyses",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "deepAnalysis": { "type": "string" },
+        "category": { "type": "string", "enum": ["WAR", "CRISIS", "UN", "ECONOMY", "DIPLOMACY", "TECH", "CITIZENS"] },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "targetNationId": { "type": "string" },
+        "day": { "type": "integer" },
+        "readFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "summary", "category", "severity", "day", "readFlag", "createdAt", "updatedAt"]
+    },
+    "Treaty": {
+      "title": "Treaty",
+      "description": "Treaties, trade deals, war declarations, military/financial aid, and post-war partition agreements",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nationId": { "type": "string" },
+        "nationName": { "type": "string" },
+        "treatyType": { "type": "string", "enum": ["PEACE", "ALLIANCE", "TRADE", "MILITARY_AID", "FINANCIAL_AID", "WAR", "PARTITION"] },
+        "terms": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "COMPLETED", "BROKEN"] },
+        "valueAmount": { "type": "number" },
+        "day": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "nationId", "nationName", "treatyType", "terms", "status", "valueAmount", "day", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Player account preferences and active nation selection"
+    },
+    "/users/{userId}/nation_states/{stateId}": {
+      "schema": { "$ref": "NationState" },
+      "description": "Saved nation simulation state documents"
+    },
+    "/users/{userId}/diplomacy_messages/{messageId}": {
+      "schema": { "$ref": "DiplomacyMessage" },
+      "description": "Multi-turn diplomatic chat history scoped to the player"
+    },
+    "/users/{userId}/world_events/{eventId}": {
+      "schema": { "$ref": "WorldEvent" },
+      "description": "Daily events, UN updates, crises, and notifications"
+    },
+    "/users/{userId}/treaties/{treatyId}": {
+      "schema": { "$ref": "Treaty" },
+      "description": "Signed treaties, alliances, wars, trade deals, and post-war partitions"
+    }
+  }
+}
